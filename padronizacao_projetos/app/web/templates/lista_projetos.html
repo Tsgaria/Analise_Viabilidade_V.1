@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Projetos{% endblock %}
+{% block conteudo %}
+  <h1>Projetos cadastrados</h1>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Novo projeto</div>
+    <form method="post" action="{{ url_for('projetos.criar_projeto') }}" style="display:flex; gap:12px; align-items:flex-end;">
+      <div class="campo" style="flex:1; margin-bottom:0;">
+        <label for="nome">Nome do projeto</label>
+        <input type="text" class="input" id="nome" name="nome" required placeholder="Ex.: Expansão unidade Zona Sul">
+      </div>
+      <button type="submit" class="botao botao--primario">Criar projeto</button>
+    </form>
+  </div>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Projetos</div>
+    {% if projetos %}
+      <div class="grade-container" style="max-height:none;">
+        <table class="grade">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Responsável</th>
+              <th>Status</th>
+              <th>Atualizado em</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in projetos %}
+              <tr>
+                <td><a href="{{ url_for('projetos.capa', projeto_id=p.id) }}">{{ p.nome }}</a></td>
+                <td>{{ p.responsavel or '—' }}</td>
+                <td>{{ p.status }}</td>
+                <td>{{ p.atualizado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('projetos.excluir_projeto', projeto_id=p.id) }}" onsubmit="return confirm('Excluir este projeto?');">
+                    <button type="submit" class="botao botao--perigo">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>Nenhum projeto cadastrado ainda.</p>
+    {% endif %}
+  </div>
+{% endblock %}

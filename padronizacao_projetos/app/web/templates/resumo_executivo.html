@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block titulo %}Resumo Executivo — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <div class="nao-imprime" style="margin-bottom:16px; display:flex; gap:12px;">
+    <a class="botao botao--primario" href="{{ url_for('projetos.resumo_executivo_pdf', projeto_id=projeto.id, snapshot_id=snapshot.id) }}" target="_blank">Baixar PDF (A4)</a>
+    <a class="botao botao--secundario" href="{{ url_for('projetos.indicadores', projeto_id=projeto.id) }}">Voltar</a>
+  </div>
+
+  <h1>Resumo Executivo</h1>
+  <p class="campo__ajuda">Documento gerado a partir do snapshot nº {{ snapshot.id }} de {{ snapshot.gerado_em.strftime('%d/%m/%Y %H:%M') }}.</p>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Identificação</div>
+    <div class="duas-colunas">
+      <div><strong>Projeto:</strong> {{ projeto.nome }}</div>
+      <div><strong>Responsável:</strong> {{ projeto.responsavel or '—' }}</div>
+      <div><strong>Área/Departamento:</strong> {{ projeto.area_departamento or '—' }}</div>
+      <div><strong>Versão do documento:</strong> {{ projeto.versao_documento or '—' }}</div>
+      <div><strong>Data de elaboração:</strong> {{ projeto.data_elaboracao.strftime('%d/%m/%Y') if projeto.data_elaboracao else '—' }}</div>
+      <div><strong>Status:</strong> {{ projeto.status }}</div>
+    </div>
+  </div>
+
+  {% if projeto.premissa %}
+  <div class="bloco">
+    <div class="bloco__titulo">Síntese das premissas</div>
+    <p><strong>Justificativa:</strong> {{ projeto.premissa.justificativa or '—' }}</p>
+    <p><strong>Melhorias esperadas:</strong> {{ projeto.premissa.melhorias_esperadas or '—' }}</p>
+    <p><strong>Resultado qualitativo esperado:</strong> {{ projeto.premissa.resultado_qualitativo or '—' }}</p>
+  </div>
+  {% endif %}
+
+  <div class="bloco">
+    <div class="bloco__titulo">Números-chave</div>
+    <div class="duas-colunas">
+      <div><span class="campo__ajuda">Investimento total</span><div class="numero-chave">{{ snapshot.investimento_total | moeda }}</div></div>
+      <div><span class="campo__ajuda">Payback simples</span><div class="numero-chave">{{ snapshot.payback_simples_meses | meses }}</div></div>
+      <div><span class="campo__ajuda">Payback descontado</span><div class="numero-chave">{{ snapshot.payback_descontado_meses | meses }}</div></div>
+      <div><span class="campo__ajuda">ROI 12m / 24m</span><div class="numero-chave">{{ snapshot.roi_12m | percentual if snapshot.roi_12m is not none else '—' }} / {{ snapshot.roi_24m | percentual if snapshot.roi_24m is not none else '—' }}</div></div>
+      <div><span class="campo__ajuda">VPL</span><div class="numero-chave">{{ snapshot.vpl | moeda }}</div></div>
+      <div><span class="campo__ajuda">TIR anual</span><div class="numero-chave">{{ snapshot.tir_anual | percentual if snapshot.tir_anual is not none else '—' }}</div></div>
+      <div><span class="campo__ajuda">EVA anual aproximado</span><div class="numero-chave">{{ snapshot.eva_anual_aprox | moeda }}</div></div>
+      <div><span class="campo__ajuda">WACC a.a.</span><div class="numero-chave">{{ snapshot.wacc_aa | percentual }}</div></div>
+    </div>
+    <div class="aviso-eva">{{ aviso_eva }}</div>
+  </div>
+
+  <div class="bloco grafico-fluxo">
+    <div class="bloco__titulo">Gráfico — Fluxo de Caixa</div>
+    <div id="grafico-resumo" class="nao-imprime" style="width:100%; height:380px;"></div>
+    <p class="campo__ajuda nao-imprime">(no PDF exportado, este gráfico aparece como imagem única, sem cortes entre páginas — seção 6.7)</p>
+  </div>
+
+  <div class="bloco bloco-caixa">
+    <div class="bloco__titulo">Verificação de suficiência de caixa</div>
+    <p>Necessidade máxima de caixa: <strong>{{ snapshot.necessidade_maxima_caixa | moeda }}</strong> — Total aportado: <strong>{{ total_aportado | moeda }}</strong></p>
+    {% if snapshot.capital_suficiente %}
+      <div class="alerta alerta--ok">Capital aportado suficiente para a necessidade máxima de caixa.</div>
+    {% else %}
+      <div class="alerta alerta--erro">Capital aportado insuficiente para a necessidade de caixa.</div>
+    {% endif %}
+  </div>
+
+  <div class="bloco nao-imprime">
+    <div class="bloco__titulo">Bloco de aprovação</div>
+    {% if snapshot.aprovacoes %}
+      {% set ultima = snapshot.aprovacoes[-1] %}
+      <p><strong>Última decisão:</strong> {{ ultima.decisao }} — {{ ultima.aprovado_por or '—' }} em {{ ultima.data_decisao.strftime('%d/%m/%Y') if ultima.data_decisao else '—' }}</p>
+      {% if ultima.observacoes %}<p>{{ ultima.observacoes }}</p>{% endif %}
+    {% endif %}
+    <form method="post" action="{{ url_for('projetos.registrar_aprovacao', projeto_id=projeto.id, snapshot_id=snapshot.id) }}">
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="decisao">Decisão</label>
+          <select id="decisao" name="decisao">
+            {% for d in decisao_valores %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="aprovado_por">Aprovado por</label>
+          <input type="text" class="input" id="aprovado_por" name="aprovado_por">
+        </div>
+        <div class="campo">
+          <label for="data_decisao">Data da decisão</label>
+          <input type="date" class="input" id="data_decisao" name="data_decisao">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="observacoes">Observações</label>
+        <textarea id="observacoes" name="observacoes" rows="5"></textarea>
+      </div>
+      <button type="submit" class="botao botao--primario">Registrar decisão</button>
+    </form>
+  </div>
+
+  <div class="bloco bloco-assinaturas">
+    <div class="bloco__titulo">Assinaturas</div>
+    <div class="duas-colunas">
+      <div>
+        <div style="height:25mm;"></div>
+        <div style="border-top:1px solid #000; width:100%; min-width:70mm;"></div>
+        <p><strong>Responsável pelo Projeto</strong><br>Nome: {{ projeto.responsavel or '_______________________' }}<br>Data: ____/____/______</p>
+      </div>
+      <div>
+        <div style="height:25mm;"></div>
+        <div style="border-top:1px solid #000; width:100%; min-width:70mm;"></div>
+        <p><strong>Gestão da Empresa</strong><br>Nome: _______________________<br>Data: ____/____/______</p>
+      </div>
+    </div>
+    <p class="campo__ajuda">Documento gerado a partir do snapshot nº {{ snapshot.id }} de {{ snapshot.gerado_em.strftime('%d/%m/%Y %H:%M') }}.</p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+<script>
+const dados = {{ dados_grafico | tojson }};
+Plotly.newPlot('grafico-resumo', [
+  { x: dados.meses, y: dados.entradas, name: 'Entradas', type: 'bar', marker: { color: '#F5B219' } },
+  { x: dados.meses, y: dados.saidas, name: 'Saídas', type: 'bar', marker: { color: '#7F7F7F' } },
+  { x: dados.meses, y: dados.fluxo_acumulado, name: 'Fluxo acumulado', type: 'scatter', mode: 'lines+markers', yaxis: 'y2', line: { color: '#000000', width: 2 } },
+], {
+  barmode: 'relative',
+  font: { family: 'Century Gothic, CenturyGothicSub, sans-serif', size: 11 },
+  yaxis: { title: 'R$ (mês)' },
+  yaxis2: { title: 'Fluxo acumulado (R$)', overlaying: 'y', side: 'right' },
+  legend: { orientation: 'h', y: -0.2 },
+  margin: { l: 70, r: 70, t: 20, b: 60 },
+}, { responsive: true, displaylogo: false });
+</script>
+{% endblock %}

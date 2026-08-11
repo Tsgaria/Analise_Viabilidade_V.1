@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titulo %}Receitas — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Receitas</h1>
+
+  {% if alerta_sem_receita %}
+    <div class="alerta alerta--atencao">{{ alerta_sem_receita }}</div>
+  {% endif %}
+
+  <div class="bloco">
+    <div class="bloco__titulo">Receitas cadastradas</div>
+
+    <div class="grade-container">
+      <table class="grade">
+        <thead>
+          <tr><th>Descrição</th><th>Valor</th><th>Base</th><th>Início</th><th>Equivalente diário</th><th>Equivalente semanal</th><th>Equivalente mensal</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for r in projeto.receitas %}
+            <tr>
+              <td>{{ r.descricao }}</td>
+              <td>{{ r.valor | moeda }}</td>
+              <td>{{ r.base }}</td>
+              <td>{{ r.mes_inicio }}</td>
+              <td>{{ equivalencias[r.id].diario | moeda }}</td>
+              <td>{{ equivalencias[r.id].semanal | moeda }}</td>
+              <td><strong>{{ equivalencias[r.id].mensal | moeda }}</strong></td>
+              <td>
+                <form method="post" action="{{ url_for('projetos.excluir_receita', projeto_id=projeto.id, receita_id=r.id) }}">
+                  <button type="submit" class="botao botao--perigo">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form method="post" class="grade__acoes" style="flex-wrap:wrap; gap:12px;">
+      <input type="text" class="input" name="descricao" placeholder="Descrição" required style="flex:2;">
+      <input type="text" class="input input--moeda" id="valor-receita" name="valor" placeholder="Valor" required style="flex:1;" oninput="atualizarEquivalencias()">
+      <select id="base-receita" name="base" onchange="atualizarEquivalencias()" style="flex:1;">
+        {% for b in base_valores %}<option value="{{ b }}">{{ b }}</option>{% endfor %}
+      </select>
+      <input type="number" class="input" name="mes_inicio" min="1" max="{{ horizonte }}" placeholder="Mês início" required style="flex:1;">
+      <button type="submit" class="botao botao--primario">Adicionar receita</button>
+    </form>
+    <div class="campo__ajuda" id="equivalencias-preview" style="margin-top:8px;"></div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const DIAS_UTEIS_MES = {{ dias_uteis }};
+const SEMANAS_MES = {{ semanas }};
+
+function parseValorPtBr(texto) {
+  if (!texto) return 0;
+  const limpo = texto.replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(limpo);
+  return isNaN(n) ? 0 : n;
+}
+function formatarMoeda(v) {
+  return v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+}
+function atualizarEquivalencias() {
+  const valor = parseValorPtBr(document.getElementById('valor-receita').value);
+  const base = document.getElementById('base-receita').value;
+  let diario, semanal, mensal;
+  if (base === 'Diário') { diario = valor; semanal = valor * (DIAS_UTEIS_MES / SEMANAS_MES); mensal = valor * DIAS_UTEIS_MES; }
+  else if (base === 'Semanal') { semanal = valor; diario = valor * (SEMANAS_MES / DIAS_UTEIS_MES); mensal = valor * SEMANAS_MES; }
+  else { mensal = valor; diario = valor / DIAS_UTEIS_MES; semanal = valor / SEMANAS_MES; }
+  document.getElementById('equivalencias-preview').textContent =
+    'Equivalências — Diário: ' + formatarMoeda(diario) + ' · Semanal: ' + formatarMoeda(semanal) + ' · Mensal: ' + formatarMoeda(mensal);
+}
+document.addEventListener('DOMContentLoaded', atualizarEquivalencias);
+</script>
+{% endblock %}

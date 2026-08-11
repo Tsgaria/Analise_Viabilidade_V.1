@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Capa/Identificação — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Capa / Identificação</h1>
+
+  <form method="post" class="bloco">
+    <div class="bloco__titulo">Dados do projeto</div>
+
+    <div class="duas-colunas">
+      <div class="campo">
+        <label for="nome">Nome do projeto</label>
+        <input type="text" class="input" id="nome" name="nome" value="{{ projeto.nome }}" required>
+      </div>
+      <div class="campo">
+        <label for="responsavel">Responsável</label>
+        <input type="text" class="input" id="responsavel" name="responsavel" value="{{ projeto.responsavel or '' }}">
+      </div>
+      <div class="campo">
+        <label for="area_departamento">Área / Departamento</label>
+        <input type="text" class="input" id="area_departamento" name="area_departamento" value="{{ projeto.area_departamento or '' }}">
+      </div>
+      <div class="campo">
+        <label for="data_elaboracao">Data de elaboração</label>
+        <input type="date" class="input" id="data_elaboracao" name="data_elaboracao" value="{{ projeto.data_elaboracao.isoformat() if projeto.data_elaboracao else '' }}">
+      </div>
+      <div class="campo">
+        <label for="versao_documento">Versão do documento</label>
+        <input type="text" class="input" id="versao_documento" name="versao_documento" value="{{ projeto.versao_documento or '' }}" placeholder="ex.: v1.0">
+      </div>
+      <div class="campo">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for s in status_valores %}
+            <option value="{{ s }}" {% if projeto.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="botao botao--primario">Salvar</button>
+  </form>
+{% endblock %}

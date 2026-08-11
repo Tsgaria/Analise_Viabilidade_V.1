@@ -1,0 +1,28 @@
+ * Serving Flask app 'app.web'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 576-395-402
+127.0.0.1 - - [13/Jul/2026 19:05:48] "GET / HTTP/1.1" 302 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET / HTTP/1.1" 302 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET /projetos HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET /static/css/theme.css HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET /static/img/logo_macrogestao_fundo_preto.png HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET /static/fonts/CenturyGothicSub-Regular.otf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET /static/fonts/CenturyGothicSub-Bold.otf HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:06:02] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [13/Jul/2026 19:06:38] "POST /projetos/novo HTTP/1.1" 302 -
+127.0.0.1 - - [13/Jul/2026 19:06:38] "GET /projetos/1/capa HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:06:38] "GET /static/css/theme.css HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:06:38] "GET /static/img/logo_macrogestao_fundo_preto.png HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:06:38] "GET /static/fonts/CenturyGothicSub-Regular.otf HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:06:38] "GET /static/fonts/CenturyGothicSub-Bold.otf HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:07:04] "GET /projetos/1/fluxo-caixa HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:07:04] "GET /static/css/theme.css HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:07:04] "GET /static/js/plotly.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [13/Jul/2026 19:07:04] "GET /static/img/logo_macrogestao_fundo_preto.png HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:07:04] "GET /static/fonts/CenturyGothicSub-Bold.otf HTTP/1.1" 304 -
+127.0.0.1 - - [13/Jul/2026 19:07:04] "GET /static/fonts/CenturyGothicSub-Regular.otf HTTP/1.1" 304 -

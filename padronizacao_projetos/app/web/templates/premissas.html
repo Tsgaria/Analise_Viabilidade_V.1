@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Premissas — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Premissas</h1>
+
+  <form method="post" class="bloco">
+    <div class="bloco__titulo">Justificativa e resultados esperados</div>
+
+    <div class="campo">
+      <label for="justificativa">Justificativa</label>
+      <textarea id="justificativa" name="justificativa" rows="5">{{ projeto.premissa.justificativa if projeto.premissa else '' }}</textarea>
+    </div>
+    <div class="campo">
+      <label for="melhorias_esperadas">Melhorias esperadas</label>
+      <textarea id="melhorias_esperadas" name="melhorias_esperadas" rows="5">{{ projeto.premissa.melhorias_esperadas if projeto.premissa else '' }}</textarea>
+    </div>
+    <div class="campo">
+      <label for="resultado_qualitativo">Resultado qualitativo esperado</label>
+      <textarea id="resultado_qualitativo" name="resultado_qualitativo" rows="5">{{ projeto.premissa.resultado_qualitativo if projeto.premissa else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="botao botao--primario">Salvar premissas</button>
+  </form>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Metas quantitativas</div>
+
+    <div class="grade-container">
+      <table class="grade">
+        <thead>
+          <tr><th>Indicador</th><th>Valor-alvo</th><th>Unidade</th><th>Prazo (meses)</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for meta in projeto.metas %}
+            <tr>
+              <td>{{ meta.indicador }}</td>
+              <td>{{ meta.valor_alvo | decimal }}</td>
+              <td>{{ meta.unidade or '—' }}</td>
+              <td>{{ meta.prazo_meses or '—' }}</td>
+              <td>
+                <form method="post" action="{{ url_for('projetos.excluir_meta', projeto_id=projeto.id, meta_id=meta.id) }}">
+                  <button type="submit" class="botao botao--perigo">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form method="post" action="{{ url_for('projetos.adicionar_meta', projeto_id=projeto.id) }}" class="grade__acoes" style="flex-wrap:wrap; gap:12px;">
+      <input type="text" class="input" name="indicador" placeholder="Indicador (ex.: Nº de clientes ativos)" required style="flex:2;">
+      <input type="text" class="input" name="valor_alvo" placeholder="Valor-alvo (ex.: 1.000,00)" required style="flex:1;">
+      <input type="text" class="input" name="unidade" placeholder="Unidade (ex.: clientes)" style="flex:1;">
+      <input type="number" class="input" name="prazo_meses" placeholder="Prazo (meses)" style="flex:1;">
+      <button type="submit" class="botao botao--primario">Adicionar meta</button>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block titulo %}Entrada de Dados — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Entrada de Dados</h1>
+
+  <form method="post" class="bloco">
+    <div class="bloco__titulo">Parâmetros gerais</div>
+
+    <div class="duas-colunas">
+      <div class="campo">
+        <label for="regime_tributario_id">Regime tributário</label>
+        <select id="regime_tributario_id" name="regime_tributario_id" onchange="mostrarObservacaoFiscal()">
+          {% for r in regimes %}
+            <option value="{{ r.id }}" data-observacao="{{ r.observacao_fiscal or '' }}"
+              {% if projeto.parametro and projeto.parametro.regime_tributario_id == r.id %}selected{% endif %}>{{ r.nome }}</option>
+          {% endfor %}
+        </select>
+        <div class="campo__ajuda" id="observacao-fiscal"></div>
+      </div>
+      <div class="campo">
+        <label for="carga_tributaria_pct">Carga tributária (%)</label>
+        <input type="text" class="input" id="carga_tributaria_pct" name="carga_tributaria_pct"
+          value="{{ (projeto.parametro.carga_tributaria_pct * 100) | decimal if projeto.parametro else '0,00' }}" required>
+        <span class="campo__ajuda">Incide sobre a receita bruta em todo o fluxo. Informe entre 0 e 100.</span>
+      </div>
+      <div class="campo">
+        <label for="encargos_pct">Encargos sobre folha (%)</label>
+        <input type="text" class="input" id="encargos_pct" name="encargos_pct"
+          value="{{ (projeto.parametro.encargos_pct * 100) | decimal if projeto.parametro else '0,00' }}" required>
+      </div>
+      <div class="campo">
+        <label for="horizonte_meses">Horizonte (meses)</label>
+        <input type="number" class="input" id="horizonte_meses" name="horizonte_meses" min="1"
+          value="{{ projeto.parametro.horizonte_meses if projeto.parametro else 24 }}" required>
+      </div>
+      <div class="campo">
+        <label for="dias_uteis_mes">Dias úteis / mês</label>
+        <input type="text" class="input" id="dias_uteis_mes" name="dias_uteis_mes"
+          value="{{ projeto.parametro.dias_uteis_mes | decimal if projeto.parametro else '22,00' }}" required>
+      </div>
+      <div class="campo">
+        <label for="semanas_mes">Semanas / mês</label>
+        <input type="text" class="input" id="semanas_mes" name="semanas_mes"
+          value="{{ projeto.parametro.semanas_mes | decimal if projeto.parametro else '4,33' }}" required>
+      </div>
+    </div>
+
+    <button type="submit" class="botao botao--primario">Salvar parâmetros gerais</button>
+  </form>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Fontes de recursos</div>
+
+    <div class="alerta alerta--info">
+      WACC calculado: <strong>{{ wacc.wacc_aa | percentual }} a.a.</strong>
+      (total aportado: {{ wacc.total_aportado | moeda }})
+    </div>
+
+    <div class="grade-container">
+      <table class="grade">
+        <thead>
+          <tr><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Custo a.a.</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for f in projeto.fontes_recurso %}
+            <tr>
+              <td>{{ f.tipo }}</td>
+              <td>{{ f.descricao or '—' }}</td>
+              <td>{{ f.valor | moeda }}</td>
+              <td>{{ f.custo_aa_pct | percentual }}</td>
+              <td>
+                <form method="post" action="{{ url_for('projetos.excluir_fonte', projeto_id=projeto.id, fonte_id=f.id) }}">
+                  <button type="submit" class="botao botao--perigo">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form method="post" action="{{ url_for('projetos.adicionar_fonte', projeto_id=projeto.id) }}" class="grade__acoes" style="flex-wrap:wrap; gap:12px;">
+      <select name="tipo" style="flex:1;">
+        <option value="Próprio">Próprio</option>
+        <option value="Terceiros">Terceiros</option>
+      </select>
+      <input type="text" class="input" name="descricao" placeholder="Descrição (ex.: Aporte sócios)" style="flex:2;">
+      <input type="text" class="input input--moeda" name="valor" placeholder="Valor (ex.: 60.000,00)" required style="flex:1;">
+      <input type="text" class="input" name="custo_aa_pct" placeholder="Custo a.a. % (ex.: 12,00)" required style="flex:1;">
+      <button type="submit" class="botao botao--primario">Adicionar fonte</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function mostrarObservacaoFiscal() {
+  const select = document.getElementById('regime_tributario_id');
+  const opcao = select.options[select.selectedIndex];
+  document.getElementById('observacao-fiscal').textContent = opcao ? opcao.dataset.observacao : '';
+}
+document.addEventListener('DOMContentLoaded', mostrarObservacaoFiscal);
+</script>
+{% endblock %}

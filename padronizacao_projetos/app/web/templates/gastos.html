@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block titulo %}Gastos — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Gastos</h1>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Equipe</div>
+
+    <div class="grade-container">
+      <table class="grade">
+        <thead>
+          <tr><th>Cargo/Função</th><th>Salário bruto</th><th>Benefícios</th><th>Custo mensal</th><th>Início</th><th>Recorrência</th><th>Término</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for m in projeto.membros_equipe %}
+            <tr>
+              <td>{{ m.cargo_funcao or '—' }}</td>
+              <td>{{ m.salario_bruto_mensal | moeda }}</td>
+              <td>{{ m.beneficios_mensais | moeda }}</td>
+              <td><strong>{{ (m.salario_bruto_mensal * (1 + encargos) + m.beneficios_mensais) | moeda }}</strong></td>
+              <td>{{ m.mes_inicio }}</td>
+              <td>{{ m.recorrencia }}</td>
+              <td>{{ m.mes_termino or '—' }}</td>
+              <td>
+                <form method="post" action="{{ url_for('projetos.excluir_membro', projeto_id=projeto.id, membro_id=m.id) }}">
+                  <button type="submit" class="botao botao--perigo">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form method="post" action="{{ url_for('projetos.adicionar_membro', projeto_id=projeto.id) }}" class="grade__acoes" style="flex-wrap:wrap; gap:12px;">
+      <input type="text" class="input" name="cargo_funcao" placeholder="Cargo/Função" style="flex:2;">
+      <input type="text" class="input input--moeda" name="salario_bruto_mensal" placeholder="Salário bruto" required style="flex:1;">
+      <input type="text" class="input input--moeda" name="beneficios_mensais" placeholder="Benefícios" style="flex:1;">
+      <input type="number" class="input" name="mes_inicio" min="1" max="{{ horizonte }}" placeholder="Mês início" required style="flex:1;">
+      <select name="recorrencia" onchange="alternarTermino(this, 'termino-equipe')" style="flex:1;">
+        {% for r in recorrencia_valores %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+      </select>
+      <input type="number" class="input campo-condicional--oculto" id="termino-equipe" name="mes_termino" min="1" max="{{ horizonte }}" placeholder="Mês término" style="flex:1;">
+      <button type="submit" class="botao botao--primario">Adicionar membro</button>
+    </form>
+  </div>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Demais gastos</div>
+
+    <datalist id="categorias-existentes">
+      {% for c in categorias_existentes %}<option value="{{ c }}">{% endfor %}
+    </datalist>
+
+    <div class="grade-container">
+      <table class="grade">
+        <thead>
+          <tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Tipo</th><th>Início</th><th>Recorrência</th><th>Término</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for g in projeto.gastos %}
+            <tr>
+              <td>{{ g.descricao }}</td>
+              <td>{{ g.categoria or '—' }}</td>
+              <td>{{ g.valor | moeda }}</td>
+              <td>{{ g.tipo }}</td>
+              <td>{{ g.mes_inicio }}</td>
+              <td>{{ g.recorrencia or '—' }}</td>
+              <td>{{ g.mes_termino or '—' }}</td>
+              <td>
+                <form method="post" action="{{ url_for('projetos.excluir_gasto', projeto_id=projeto.id, gasto_id=g.id) }}">
+                  <button type="submit" class="botao botao--perigo">Excluir</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form method="post" action="{{ url_for('projetos.adicionar_gasto', projeto_id=projeto.id) }}" class="grade__acoes" style="flex-wrap:wrap; gap:12px;">
+      <input type="text" class="input" name="descricao" placeholder="Descrição" required style="flex:2;">
+      <input type="text" class="input" name="categoria" list="categorias-existentes" placeholder="Categoria (livre)" style="flex:1;">
+      <input type="text" class="input input--moeda" name="valor" placeholder="Valor" required style="flex:1;">
+      <select name="tipo" id="tipo-gasto" onchange="alternarRecorrenciaGasto()" style="flex:1;">
+        {% for t in tipo_gasto_valores %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+      <input type="number" class="input" name="mes_inicio" min="1" max="{{ horizonte }}" placeholder="Mês início" required style="flex:1;">
+      <select name="recorrencia" id="recorrencia-gasto" class="campo-condicional--oculto" onchange="alternarTermino(this, 'termino-gasto')" style="flex:1;">
+        {% for r in recorrencia_valores %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+      </select>
+      <input type="number" class="input campo-condicional--oculto" id="termino-gasto" name="mes_termino" min="1" max="{{ horizonte }}" placeholder="Mês término" style="flex:1;">
+      <button type="submit" class="botao botao--primario">Adicionar gasto</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function alternarTermino(selectRecorrencia, idCampoTermino) {
+  const campo = document.getElementById(idCampoTermino);
+  if (selectRecorrencia.value === 'Com data de término') {
+    campo.classList.remove('campo-condicional--oculto');
+  } else {
+    campo.classList.add('campo-condicional--oculto');
+    campo.value = '';
+  }
+}
+function alternarRecorrenciaGasto() {
+  const tipo = document.getElementById('tipo-gasto').value;
+  const recorrencia = document.getElementById('recorrencia-gasto');
+  if (tipo === 'Recorrente') {
+    recorrencia.classList.remove('campo-condicional--oculto');
+    alternarTermino(recorrencia, 'termino-gasto');
+  } else {
+    recorrencia.classList.add('campo-condicional--oculto');
+    document.getElementById('termino-gasto').classList.add('campo-condicional--oculto');
+  }
+}
+document.addEventListener('DOMContentLoaded', alternarRecorrenciaGasto);
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Padronização de Projetos{% endblock %} — {{ empresa.razao_social }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <header class="cabecalho cabecalho--fundo-preto">
+    {% if empresa.logo_path_fundo_escuro %}
+      <img class="cabecalho__logo" src="{{ url_for('static', filename=empresa.logo_path_fundo_escuro) }}" alt="{{ empresa.razao_social }}">
+    {% else %}
+      <span class="cabecalho__logo-fallback">{{ empresa.razao_social }}</span>
+    {% endif %}
+    <div class="cabecalho__info">
+      <span class="cabecalho__projeto">{{ projeto.nome if projeto else 'Sistema de Padronização de Novos Projetos' }}</span>
+      {% if projeto %}<span class="cabecalho__status">{{ projeto.status }}</span>{% endif %}
+    </div>
+  </header>
+
+  {% if projeto %}
+  <nav class="abas nao-imprime">
+    {% for aba in abas %}
+      <a class="abas__item {% if aba.slug == aba_ativa %}abas__item--ativa{% endif %}"
+         href="{{ url_for(aba.endpoint, projeto_id=projeto.id) }}">{{ aba.numero }}. {{ aba.titulo }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <div class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% if mensagens %}
+        {% for categoria, texto in mensagens %}
+          <div class="alerta alerta--{{ 'erro' if categoria == 'erro' else ('ok' if categoria == 'ok' else 'info') }}">{{ texto }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block conteudo %}{% endblock %}
+  </div>
+
+  <div class="rodape-impressao">{{ empresa.rodape_impressao }}</div>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

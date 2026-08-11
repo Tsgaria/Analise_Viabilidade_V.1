@@ -1,0 +1,399 @@
+/* ==========================================================================
+   TEMA — arquivo único de paleta/tipografia (seção 6.1 e 6.5).
+   Nenhuma cor ou fonte deve ser declarada fora daqui.
+   ========================================================================== */
+
+@font-face {
+  font-family: "CenturyGothicSub";
+  src: url("../fonts/CenturyGothicSub-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CenturyGothicSub";
+  src: url("../fonts/CenturyGothicSub-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CenturyGothicSub";
+  src: url("../fonts/CenturyGothicSub-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CenturyGothicSub";
+  src: url("../fonts/CenturyGothicSub-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Paleta oficial — seção 6.1 (extraída por análise de pixels da logo) */
+  --brand-yellow: #F5B219;
+  --brand-black: #000000;
+  --brand-border-light: #CFCFCF;
+  --brand-white: #FFFFFF;
+  --gray-dark: #595959;    /* derivado — cabeçalhos de seção, bordas fortes */
+  --gray-medium: #7F7F7F;  /* derivado — textos secundários, notas */
+  --gray-bg: #D9D9D9;      /* derivado — fundos de tabela, zebra */
+  --gray-bg-light: #F2F2F2;/* derivado — cabeçalhos de coluna */
+  --status-ok: #2E7D32;    /* exceção funcional — uso mínimo */
+  --status-alerta: #C62828;/* exceção funcional — uso mínimo */
+
+  /* Tipografia — seção 6.5. "Century Gothic" primeiro: se o usuário tiver
+     Office/Windows instalado, o navegador usa a fonte original nativamente;
+     senão cai no substituto livre embarcado (CenturyGothicSub), e só depois
+     na pilha genérica indicada pela especificação. */
+  --font-family: "Century Gothic", "CenturyGothicSub", "CenturyGothic", "URW Gothic", "Questrial", "Didact Gothic", sans-serif;
+
+  /* Escala tipográfica — mínimo 11pt em todo o sistema (seção 6.5) */
+  --fs-body: 11pt;
+  --fs-label: 11pt;
+  --fs-subtitle: 13pt;
+  --fs-title: 18pt;
+  --fs-keynum: 22pt;
+
+  /* Dimensões mínimas de interação — seção 6.6 */
+  --min-input-height: 40px;
+  --min-input-padding: 8px;
+  --min-row-height: 44px;
+  --gap-field: 12px;
+  --gap-block: 32px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-size: var(--fs-body);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--fs-body);
+  color: var(--brand-black);
+  background: var(--gray-bg-light);
+  line-height: 1.45;
+}
+
+h1, h2, h3, h4, label, th, button, input, select, textarea {
+  font-family: var(--font-family);
+}
+
+h1 { font-size: var(--fs-title); margin: 0 0 var(--gap-field) 0; }
+h2 { font-size: var(--fs-subtitle); margin: 0 0 var(--gap-field) 0; color: var(--gray-dark); }
+.numero-chave { font-size: var(--fs-keynum); font-weight: 700; }
+
+a { color: var(--brand-black); }
+
+/* ==========================================================================
+   CABEÇALHO — seção 6.2. Logomarca por variante de fundo (nunca cruzar).
+   ========================================================================== */
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--brand-border-light);
+  background: var(--brand-white);
+}
+.cabecalho--fundo-preto {
+  background: var(--brand-black);
+  border-bottom-color: var(--brand-black);
+}
+.cabecalho__logo {
+  height: 48px;      /* altura fixa em tela — largura segue a proporção natural do arquivo */
+  width: auto;
+  display: block;
+}
+.cabecalho__logo-fallback {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--brand-black);
+}
+.cabecalho--fundo-preto .cabecalho__logo-fallback {
+  color: var(--brand-white);
+}
+.cabecalho__info { display: flex; flex-direction: column; gap: 2px; }
+.cabecalho__projeto { font-size: var(--fs-subtitle); font-weight: 700; }
+.cabecalho--fundo-preto .cabecalho__projeto { color: var(--brand-white); }
+.cabecalho__status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-size: var(--fs-body);
+  background: var(--brand-yellow);
+  color: var(--brand-black);
+  width: fit-content;
+}
+
+/* ==========================================================================
+   NAVEGAÇÃO POR ABAS — gerada dinamicamente (seção 6.4)
+   ========================================================================== */
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 24px;
+  background: var(--brand-white);
+  border-bottom: 2px solid var(--brand-black);
+}
+.abas__item {
+  padding: 10px 16px;
+  text-decoration: none;
+  color: var(--gray-dark);
+  font-size: var(--fs-body);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+.abas__item:hover { background: var(--gray-bg-light); }
+.abas__item--ativa {
+  background: var(--brand-yellow);
+  color: var(--brand-black);
+  font-weight: 700;
+  border-color: var(--brand-black);
+}
+
+.conteudo { padding: 24px; max-width: 1600px; margin: 0 auto; }
+
+/* ==========================================================================
+   BLOCOS / FORMULÁRIOS — espaçamento e dimensões mínimas (seção 6.6)
+   ========================================================================== */
+.bloco {
+  background: var(--brand-white);
+  border: 1px solid var(--brand-border-light);
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: var(--gap-block);
+}
+.bloco__titulo {
+  font-size: var(--fs-subtitle);
+  font-weight: 700;
+  color: var(--gray-dark);
+  border-bottom: 2px solid var(--brand-yellow);
+  padding-bottom: 8px;
+  margin-bottom: var(--gap-field);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--gap-field);
+}
+.campo label {
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.campo__ajuda {
+  font-size: var(--fs-body);
+  color: var(--gray-medium);
+}
+.campo__contador {
+  font-size: var(--fs-body);
+  color: var(--gray-medium);
+  align-self: flex-end;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+.input {
+  min-height: var(--min-input-height);
+  padding: var(--min-input-padding);
+  font-size: var(--fs-body);
+  border: 1px solid var(--brand-border-light);
+  border-radius: 4px;
+  background: var(--brand-white);
+  color: var(--brand-black);
+  min-width: 14ch; /* comporta "R$ 999.999.999,99" sem truncar em campos monetários */
+}
+input[type="text"].input--moeda { min-width: 18ch; }
+
+select { min-height: var(--min-input-height); }
+
+textarea {
+  min-height: calc(5 * 1.6 * var(--fs-body));
+  padding: var(--min-input-padding);
+  font-size: var(--fs-body);
+  border: 1px solid var(--brand-border-light);
+  border-radius: 4px;
+  resize: vertical;
+  font-family: var(--font-family);
+}
+
+button, .botao {
+  min-height: var(--min-input-height);
+  padding: 0 20px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+}
+.botao--primario { background: var(--brand-yellow); color: var(--brand-black); }
+.botao--primario:hover { filter: brightness(0.95); }
+.botao--secundario { background: var(--brand-white); color: var(--brand-black); border: 1px solid var(--brand-border-light); }
+.botao--perigo { background: var(--status-alerta); color: var(--brand-white); }
+
+/* Campos condicionais: a COLUNA é sempre reservada — nunca ocultar por
+   falta de espaço, só por regra de negócio (seção 6.6). */
+.campo-condicional--oculto { visibility: hidden; }
+
+/* ==========================================================================
+   GRADES DE DIGITAÇÃO — rolagem interna com cabeçalho fixo (seção 6.6, item 1)
+   ========================================================================== */
+.grade-container {
+  max-height: 58vh;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--brand-border-light);
+  border-radius: 4px;
+}
+.grade {
+  width: 100%;
+  border-collapse: collapse;
+}
+.grade thead th {
+  position: sticky;
+  top: 0;
+  background: var(--gray-bg);
+  color: var(--brand-black);
+  font-size: var(--fs-label);
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--brand-black);
+  z-index: 1;
+}
+.grade tbody tr { min-height: var(--min-row-height); }
+.grade tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--brand-border-light);
+  height: var(--min-row-height);
+}
+.grade tbody tr:nth-child(even) { background: var(--gray-bg-light); }
+.grade tbody tr.linha-total { background: var(--brand-yellow); font-weight: 700; }
+
+.grade__acoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   TABELA DE FLUXO DE CAIXA — rolagem horizontal, 1ª coluna e cabeçalho fixos
+   (seção 6.6, item 2)
+   ========================================================================== */
+.fluxo-container {
+  overflow-x: auto;
+  border: 1px solid var(--brand-border-light);
+  border-radius: 4px;
+}
+.fluxo-tabela {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+.fluxo-tabela th, .fluxo-tabela td {
+  min-width: 110px; /* acomoda "R$ 999.999,99" a 11pt sem comprimir */
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--brand-border-light);
+  white-space: nowrap;
+}
+.fluxo-tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--gray-bg);
+  z-index: 2;
+}
+.fluxo-tabela th:first-child,
+.fluxo-tabela td:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: var(--brand-white);
+  border-right: 2px solid var(--brand-black);
+  z-index: 1;
+}
+.fluxo-tabela thead th:first-child { z-index: 3; background: var(--gray-bg); }
+.fluxo-tabela .linha-negativa { color: var(--status-alerta); }
+
+/* ==========================================================================
+   ALERTAS (seção 5) — vermelho/verde só nesta função
+   ========================================================================== */
+.alerta {
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: var(--gap-field);
+  font-size: var(--fs-body);
+}
+.alerta--info { background: var(--gray-bg-light); border-left: 4px solid var(--gray-dark); }
+.alerta--atencao { background: #FFF4D6; border-left: 4px solid var(--brand-yellow); }
+.alerta--erro { background: #FCE8E6; border-left: 4px solid var(--status-alerta); color: var(--status-alerta); }
+.alerta--ok { background: #E8F5E9; border-left: 4px solid var(--status-ok); color: var(--status-ok); }
+
+.aviso-eva {
+  font-size: var(--fs-body);
+  color: var(--gray-dark);
+  background: var(--gray-bg-light);
+  border-left: 4px solid var(--brand-yellow);
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   RESOLUÇÃO DE REFERÊNCIA (seção 6.6) — empilha em telas menores, nunca
+   encolhe fonte abaixo de 11pt nem esconde colunas.
+   ========================================================================== */
+@media (max-width: 1366px) {
+  .duas-colunas { grid-template-columns: 1fr !important; }
+}
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* ==========================================================================
+   RODAPÉ DE IMPRESSÃO (seção 6.3) e regras gerais de @media print (seção 6.6)
+   Aplica-se a qualquer página impressa via navegador; o PDF do Resumo
+   Executivo é gerado separadamente via reportlab (seção 6.7), que replica
+   estas mesmas regras (A4, margens, rodapé, quebras) fora do CSS.
+   ========================================================================== */
+.rodape-impressao {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 20mm 18mm;
+  }
+  .abas, .cabecalho__status, .botao, .grade__acoes, .nao-imprime {
+    display: none !important;
+  }
+  body { background: var(--brand-white); font-size: 11pt; }
+  .grade-container, .fluxo-container { max-height: none; overflow: visible; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .bloco, .grafico-fluxo, .bloco-assinaturas, .bloco-caixa {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .rodape-impressao {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11pt;
+    color: var(--gray-medium);
+    padding: 6px 0;
+  }
+}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Indicadores — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Indicadores</h1>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Indicadores básicos</div>
+    <div class="duas-colunas">
+      <div><span class="campo__ajuda">Payback simples</span><div class="numero-chave">{{ indicadores.payback_simples_meses | meses }}</div></div>
+      <div><span class="campo__ajuda">ROI 12 meses</span><div class="numero-chave">{{ indicadores.roi_12m | percentual if indicadores.roi_12m is not none else '—' }}</div></div>
+      <div><span class="campo__ajuda">ROI 24 meses</span><div class="numero-chave">{{ indicadores.roi_24m | percentual if indicadores.roi_24m is not none else '—' }}</div></div>
+      <div><span class="campo__ajuda">Resultado acumulado</span><div class="numero-chave">{{ indicadores.resultado_acumulado | moeda }}</div></div>
+    </div>
+  </div>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Análise avançada</div>
+    <div class="duas-colunas">
+      <div><span class="campo__ajuda">VPL (ao WACC)</span><div class="numero-chave">{{ indicadores.vpl | moeda }}</div></div>
+      <div><span class="campo__ajuda">TIR mensal / anual</span><div class="numero-chave">{{ indicadores.tir_mensal | percentual if indicadores.tir_mensal is not none else '—' }} / {{ indicadores.tir_anual | percentual if indicadores.tir_anual is not none else '—' }}</div></div>
+      <div><span class="campo__ajuda">Payback descontado</span><div class="numero-chave">{{ indicadores.payback_descontado_meses | meses }}</div></div>
+      <div><span class="campo__ajuda">WACC a.a.</span><div class="numero-chave">{{ indicadores.wacc_aa | percentual }}</div></div>
+      <div><span class="campo__ajuda">EVA anual aproximado</span><div class="numero-chave">{{ indicadores.eva_anual_aprox | moeda }}</div></div>
+      <div><span class="campo__ajuda">Investimento total</span><div class="numero-chave">{{ indicadores.investimento_total | moeda }}</div></div>
+    </div>
+    <div class="aviso-eva">{{ aviso_eva }}</div>
+  </div>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Resumo Executivo</div>
+    <p class="campo__ajuda">Gerar um Resumo Executivo congela os indicadores atuais em um snapshot, para impressão, assinatura e registro de decisão.</p>
+    <form method="post" action="{{ url_for('projetos.criar_snapshot', projeto_id=projeto.id) }}">
+      <button type="submit" class="botao botao--primario">Gerar novo Resumo Executivo</button>
+    </form>
+
+    {% if snapshots %}
+      <div class="grade-container" style="max-height:none; margin-top:16px;">
+        <table class="grade">
+          <thead><tr><th>Gerado em</th><th>VPL</th><th>Payback simples</th><th></th></tr></thead>
+          <tbody>
+            {% for s in snapshots %}
+              <tr>
+                <td>{{ s.gerado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ s.vpl | moeda }}</td>
+                <td>{{ s.payback_simples_meses | meses }}</td>
+                <td><a class="botao botao--secundario" href="{{ url_for('projetos.resumo_executivo', projeto_id=projeto.id, snapshot_id=s.id) }}">Abrir Resumo Executivo</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

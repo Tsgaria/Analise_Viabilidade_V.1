@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titulo %}Fluxo de Caixa — {{ projeto.nome }}{% endblock %}
+{% block conteudo %}
+  <h1>Fluxo de Caixa ({{ projeto.parametro.horizonte_meses }} meses)</h1>
+
+  <div class="bloco">
+    <div class="bloco__titulo">Gráfico combinado</div>
+    <div id="grafico-fluxo" class="grafico-fluxo" style="width:100%; height:420px;"></div>
+  </div>
+
+  <div class="bloco bloco-caixa">
+    <div class="bloco__titulo">Verificação de suficiência de caixa</div>
+    <p>Necessidade máxima de caixa: <strong>{{ indicadores.necessidade_maxima_caixa | moeda }}</strong></p>
+    <p>Total aportado (fontes de recurso): <strong>{{ total_aportado | moeda }}</strong></p>
+    {% if alerta_caixa %}
+      <div class="alerta alerta--erro">{{ alerta_caixa }}</div>
+    {% else %}
+      <div class="alerta alerta--ok">Capital aportado é suficiente para a necessidade máxima de caixa do projeto.</div>
+    {% endif %}
+  </div>
+
+  {% set linhas_tabela = [
+    ("Receita bruta", "receita_bruta"),
+    ("Impostos", "impostos"),
+    ("Receita líquida", "receita_liquida"),
+    ("Custo de equipe", "custo_equipe"),
+    ("Demais gastos", "demais_gastos"),
+    ("Total de saídas", "total_saidas"),
+    ("Fluxo líquido", "fluxo_liquido"),
+    ("Fluxo acumulado", "fluxo_acumulado"),
+    ("Fluxo descontado", "fluxo_descontado"),
+    ("Acumulado descontado", "acumulado_descontado"),
+  ] %}
+
+  <div class="bloco">
+    <div class="bloco__titulo">Tabela de fluxo mensal</div>
+    <div class="fluxo-container">
+      <table class="fluxo-tabela">
+        <thead>
+          <tr>
+            <th>Linha \ Mês</th>
+            {% for l in fluxo %}<th>Mês {{ l.mes }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for rotulo, atributo in linhas_tabela %}
+            <tr>
+              <td>{{ rotulo }}</td>
+              {% for l in fluxo %}
+                {% set valor = l[atributo] %}
+                <td class="{{ 'linha-negativa' if valor < 0 else '' }}">{{ valor | moeda }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+<script>
+const dados = {{ dados_grafico | tojson }};
+Plotly.newPlot('grafico-fluxo', [
+  { x: dados.meses, y: dados.entradas, name: 'Entradas', type: 'bar', marker: { color: '#F5B219' } },
+  { x: dados.meses, y: dados.saidas, name: 'Saídas', type: 'bar', marker: { color: '#7F7F7F' } },
+  { x: dados.meses, y: dados.fluxo_acumulado, name: 'Fluxo acumulado', type: 'scatter', mode: 'lines+markers', yaxis: 'y2', line: { color: '#000000', width: 2 } },
+], {
+  barmode: 'relative',
+  font: { family: 'Century Gothic, CenturyGothicSub, sans-serif', size: 11 },
+  yaxis: { title: 'R$ (mês)' },
+  yaxis2: { title: 'Fluxo acumulado (R$)', overlaying: 'y', side: 'right' },
+  legend: { orientation: 'h', y: -0.2 },
+  margin: { l: 70, r: 70, t: 20, b: 60 },
+}, { responsive: true, displaylogo: false });
+</script>
+{% endblock %}
